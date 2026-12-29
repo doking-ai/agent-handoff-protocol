@@ -183,4 +183,67 @@ describe("agent-handoff-protocol (AHP/1)", () => {
       assert.ok(r.ahpDelta.savedVsProsePct >= 65);
     }
   });
+
+  it("rejects malformed headers, unknown intents, and invalid body keys", () => {
+    assert.throws(() => decodePacket(""), /Empty AHP/);
+    assert.throws(() => decodePacket("BAD/1 id a->b FIX:WIP r@b"), /Invalid AHP header/);
+    assert.throws(() => decodePacket("AHP/1 id a->b NOPE:WIP r@b"), /Unknown intent/);
+    assert.throws(() => decodePacket("AHP/1 id a->b FIX:WIP r@b\nz:bad"), /Unknown AHP body key/);
+  });
+
+  it("supports Korean and English Human Oracle explanations", () => {
+    const wire = encodePacket({
+      id: "ahp_ko1",
+      from: "claude-code",
+      to: "devin",
+      intent: "FIX",
+      status: "BLK",
+      repo: "acme/app",
+      branch: "fix/1",
+      g: "Resolve rate limit",
+      b: ["?need:key"],
+    });
+    const ko = explainPacket(wire, { lang: "ko" });
+    const en = explainPacket(wire, { lang: "en" });
+    assert.ok(ko.includes("버그 수정"));
+    assert.ok(ko.includes("블로커 / 확인 필요"));
+    assert.ok(en.includes("Bug Fix"));
+    assert.ok(en.includes("Blockers"));
+  });
+
+  it("runs CLI send/get/explain end-to-end with clean error exit on bad input", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ahp-cli-"));
+    const mailboxPath = path.join(tmpDir, "mailbox.json");
+    const runCli = (args) =>
+      new Promise((resolve) => {
+        const child = spawn(process.execPath, [path.resolve("bin/ahp.mjs"), ...args], {
+          env: { ...process.env, AHP_MAILBOX_PATH: mailboxPath },
+          stdio: ["pipe", "pipe", "pipe"],
+        });
+        let out = "";
+        let err = "";
+        child.stdout.on("data", (d) => (out += d.toString()));
+        child.stderr.on("data", (d) => (err += d.toString()));
+        child.on("close", (code) => resolve({ code, out, err }));
+      });
+
+    const json = JSON.stringify({
+      id: "ahp_cli1",
+      from: "cursor",
+      to: "codex",
+      intent: "REV",
+      status: "WIP",
+      repo: "acme/cli",
+      branch: "main",
+      g: "Review PR #12",
+    });
+    const sent = await runCli(["send", json]);
+    assert.equal(sent.code, 0);
+    const got = await runCli(["get", "ahp_cli1"]);
+    assert.equal(got.code, 0);
+    assert.ok(got.out.includes("AHP/1 ahp_cli1 cursor->codex REV:WIP acme/cli@main"));
+    const bad = await runCli(["decode", "INVALID"]);
+    assert.equal(bad.code, 1);
+    assert.ok(bad.err.startsWith("Error:"));
+  });
 });

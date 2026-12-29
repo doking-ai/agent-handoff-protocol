@@ -19,6 +19,13 @@
   "exports": {
     ".": "./src/index.mjs"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "SPEC.md",
+    "README.md",
+    "LICENSE"
+  ],
   "bin": {
     "ahp": "./bin/ahp.mjs",
     "ahp-mcp": "./bin/ahp-mcp.mjs"
@@ -29,6 +36,10 @@
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "homepage": "https://doking-ai.github.io/agent-handoff-protocol/",
+  "bugs": {
+    "url": "https://github.com/doking-ai/agent-handoff-protocol/issues"
   },
   "repository": {
     "type": "git",
