@@ -12,7 +12,8 @@
 
 Try converting prose handoffs to `AHP/1`, inspect delta chaining, and preview English/Korean Human Oracle output directly in your browser (zero backend):
 
-- **Static playground:** [`docs/index.html`](./docs/index.html) (enable GitHub Pages on `main` → `/docs` to host live)
+- **Live Demo:** [**https://doking-ai.github.io/agent-handoff-protocol/**](https://doking-ai.github.io/agent-handoff-protocol/)
+- **Source:** [`docs/index.html`](./docs/index.html)
 
 ---
 
