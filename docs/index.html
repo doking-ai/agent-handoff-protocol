@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AHP/1 — Agent Handoff Protocol Playground</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0b0d12;
+        --panel: #12161f;
+        --panel-2: #171c28;
+        --border: #232b3b;
+        --text: #e6edf7;
+        --muted: #8b98b1;
+        --cobalt: #4f8cff;
+        --lime: #a3e635;
+        --amber: #fbbf24;
+        --coral: #fb7185;
+        --violet: #a78bfa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        line-height: 1.5;
+      }
+      code,
+      pre,
+      textarea,
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px 20px 64px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .diamond {
+        width: 14px;
+        height: 14px;
+        background: var(--lime);
+        transform: rotate(45deg);
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(79, 140, 255, 0.14);
+        color: var(--cobalt);
+        border: 1px solid rgba(79, 140, 255, 0.35);
+      }
+      .nav-links {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 13px;
+        padding: 6px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        transition: all 0.15s ease;
+      }
+      .nav-links a:hover {
+        color: var(--text);
+        border-color: var(--cobalt);
+      }
+      .hero {
+        margin: 24px 0 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        max-width: 680px;
+        font-size: 14px;
+      }
+      .hero strong {
+        color: var(--text);
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button {
+        cursor: pointer;
+        font-family: inherit;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        font-size: 13px;
+        padding: 7px 12px;
+        transition: all 0.15s ease;
+      }
+      button:hover {
+        border-color: var(--cobalt);
+      }
+      button.active {
+        background: rgba(79, 140, 255, 0.16);
+        border-color: var(--cobalt);
+        color: #fff;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .stat {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      .stat-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .stat-val {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .stat-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .lime {
+        color: var(--lime);
+      }
+      .cobalt {
+        color: var(--cobalt);
+      }
+      .amber {
+        color: var(--amber);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      @media (max-width: 860px) {
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 16px;
+        background: var(--panel-2);
+        border-bottom: 1px solid var(--border);
+      }
+      .card-title {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .card-body {
+        padding: 16px;
+        flex: 1;
+      }
+      textarea {
+        width: 100%;
+        min-height: 220px;
+        background: #0d1017;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 12.5px;
+        line-height: 1.55;
+        resize: vertical;
+      }
+      textarea:focus {
+        outline: none;
+        border-color: var(--cobalt);
+      }
+      pre.wire {
+        margin: 0;
+        background: #0d1017;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px;
+        font-size: 12.5px;
+        line-height: 1.65;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .k-hdr {
+        color: var(--cobalt);
+        font-weight: 600;
+      }
+      .k-key {
+        color: var(--amber);
+        font-weight: 600;
+      }
+      .k-add {
+        color: var(--lime);
+      }
+      .k-del {
+        color: var(--coral);
+      }
+      .bar-wrap {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .bar-row {
+        display: grid;
+        grid-template-columns: 92px 1fr 64px;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+      }
+      .bar-track {
+        height: 8px;
+        background: #0d1017;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.25s ease;
+      }
+      .oracle-box {
+        background: #0d1017;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px 16px;
+        font-size: 13.5px;
+        line-height: 1.65;
+      }
+      .oracle-box h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        color: #fff;
+      }
+      .oracle-box .meta {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .oracle-box ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .oracle-box li {
+        margin-bottom: 4px;
+      }
+      .copy-btn {
+        font-size: 11.5px;
+        padding: 4px 10px;
+      }
+      .err {
+        color: var(--coral);
+        font-size: 12px;
+        margin-top: 8px;
+      }
+      .footer-mcp {
+        margin-top: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="diamond"></div>
+          <h1>AHP/1 Playground</h1>
+          <span class="badge mono">v0.1.0 · Zero-Dep</span>
+        </div>
+        <div class="nav-links">
+          <a href="https://github.com/doking-ai/agent-handoff-protocol" target="_blank" rel="noreferrer">GitHub · AHP/1</a>
+          <a href="https://github.com/doking-ai/neuralese-oracle-poc" target="_blank" rel="noreferrer">GPU Research · Neuralese PoC</a>
+        </div>
+      </header>
+
+      <section class="hero">
+        <p>
+          <strong>Agent Handoff Protocol (AHP/1)</strong> lets coding agents (Claude Code, Codex, Cursor, Devin)
+          exchange compact state &amp; delta packets instead of long prose — cutting handoff tokens by
+          <strong>60–85%</strong>, while a <strong>Human Oracle</strong> translates packets back to English or Korean on demand.
+        </p>
+        <div class="presets" id="presets"></div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Prose Handoff</div>
+          <div class="stat-val mono" id="stat-prose">—</div>
+          <div class="stat-sub" id="stat-prose-sub">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">AHP/1 Full Packet</div>
+          <div class="stat-val mono cobalt" id="stat-full">—</div>
+          <div class="stat-sub" id="stat-full-sub">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">AHP/1 Follow-up Delta</div>
+          <div class="stat-val mono lime" id="stat-delta">—</div>
+          <div class="stat-sub" id="stat-delta-sub">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">GPU Neuralese Research</div>
+          <div class="stat-val mono amber">70.9x</div>
+          <div class="stat-sub">33.4ms sender · 98.1% acc (T4)</div>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">1. Natural-Language Handoff (Editable)</span>
+            <span class="mono" style="font-size: 11px; color: var(--muted)" id="prose-badge"></span>
+          </div>
+          <div class="card-body">
+            <textarea id="prose-input" spellcheck="false"></textarea>
+            <div class="bar-wrap" id="bars"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">2. AHP/1 Wire Packet (Editable)</span>
+            <button class="copy-btn" id="copy-wire">Copy AHP/1</button>
+          </div>
+          <div class="card-body">
+            <textarea id="wire-input" spellcheck="false" style="min-height: 155px"></textarea>
+            <div class="err" id="wire-err"></div>
+            <div style="margin-top: 12px">
+              <div class="card-title" style="margin-bottom: 6px">Syntax-Highlighted Wire</div>
+              <pre class="wire" id="wire-pretty"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">3. Turn-2 Delta Packet (mode=delta)</span>
+            <button class="copy-btn" id="copy-delta">Copy Delta</button>
+          </div>
+          <div class="card-body">
+            <p style="margin: 0 0 10px; font-size: 12.5px; color: var(--muted)">
+              Unchanged goals, decisions, and constraints are omitted. Only <span class="lime">+added</span> and
+              <span style="color: var(--coral)">-removed</span> items are transmitted.
+            </p>
+            <pre class="wire" id="delta-pretty"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">4. Human Oracle Translation</span>
+            <div style="display: flex; gap: 6px">
+              <button class="copy-btn active" id="lang-en">English</button>
+              <button class="copy-btn" id="lang-ko">한국어</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="oracle-box" id="oracle-out"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card footer-mcp">
+        <div class="card-head">
+          <span class="card-title">Use Locally in Claude Code / Cursor / Codex (stdio MCP)</span>
+          <button class="copy-btn" id="copy-mcp">Copy MCP JSON</button>
+        </div>
+        <div class="card-body">
+          <pre class="wire" id="mcp-snippet">{
+  "mcpServers": {
+    "ahp": {
+      "command": "node",
+      "args": ["/path/to/agent-handoff-protocol/bin/ahp-mcp.mjs"]
+    }
+  }
+}</pre>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const LIST_KEYS = ["d", "p", "c", "v", "b", "n", "m"];
+      const LABELS = {
+        en: {
+          intents: { FIX: "Bug Fix", FEAT: "Feature", REV: "Code Review", INV: "Investigation", TEST: "Testing", DEPLOY: "Deploy", HANDOFF: "Handoff", SYNC: "Sync" },
+          statuses: { OPEN: "Open", WIP: "In Progress", BLK: "Blocked", DONE: "Done", FAIL: "Failed" },
+          fields: { g: "Goal", d: "Decisions", p: "Pointers", c: "Constraints", v: "Verification", b: "Blockers", n: "Next Actions", m: "Notes" },
+        },
+        ko: {
+          intents: { FIX: "버그 수정", FEAT: "기능 구현", REV: "코드 리뷰", INV: "원인 조사", TEST: "테스트 검증", DEPLOY: "배포", HANDOFF: "작업 인계", SYNC: "상태 동기화" },
+          statuses: { OPEN: "대기", WIP: "진행 중", BLK: "차단됨", DONE: "완료", FAIL: "실패" },
+          fields: { g: "목표", d: "결정 사항", p: "관련 위치", c: "제약 / 불변식", v: "검증 결과", b: "블로커 / 확인 필요", n: "다음 작업", m: "메모" },
+        },
+      };
+
+      const PRESETS = [
+        {
+          label: "Feature Handoff (Devin → Codex)",
+          prose: `Hi Codex, I have been working on adding the Agent Handoff Protocol (AHP/1) MCP tools to acme/api-gateway on branch feat/ahp based on commit a1b2c3d.
+The goal is to let multiple coding agents exchange compact structured handoffs and translate them for humans via an Oracle tool.
+Key decisions made so far:
+- Reuse the existing mcp:use scope so currently provisioned agent API keys work immediately without minting new scopes.
+- Store handoff packets in Redis with a 7-day TTL and fall back to an in-memory map when Redis env vars are missing (for unit tests).
+- Keep the gateway Fail-Closed security invariant intact and avoid adding any new npm dependencies.
+Files touched:
+- Created src/lib/ahp.ts (lines 1-180) with encode, decode, delta, resolveChain, and explainPacket.
+- Modified src/lib/mcp.ts (lines 43-162) to register send_agent_handoff, get_agent_handoff, and explain_agent_handoff.
+- Created tests/ahp.test.ts (lines 1-95) covering round-trip serialization, delta chaining, and MCP JSON-RPC calls.
+Verification so far: npm run typecheck passed, npm test passed (14/14), and npm run build succeeded.
+Current blocker: we need confirmation from the user before deploying to production.
+Next actions for you: open the pull request and run an end-to-end check against /api/mcp.`,
+          wire: `AHP/1 ahp_9f2a1c01 devin->codex FEAT:WIP acme/api-gateway@feat/ahp#a1b2c3d
+g:Add AHP/1 MCP handoff & oracle tools
+d:scope=mcp:use|ttl=7d|store=redis+mem
+p:src/lib/ahp.ts:L1-180[+]|src/lib/mcp.ts:L43-162[~]|tests/ahp.test.ts:L1-95[+]
+c:!break:fail-closed|no-new-deps
+v:typecheck=ok|test=14/14|build=ok
+b:?need:prod-deploy-approval
+n:open-pr|verify-mcp-e2e`,
+          delta: `AHP/1 ahp_9f2a1c02 codex->devin FEAT:DONE acme/api-gateway@feat/ahp#d4e5f6a ref=ahp_9f2a1c01 mode=delta
+v:+mcp-e2e=ok
+b:-?need:prod-deploy-approval
+n:-open-pr|-verify-mcp-e2e|+ready-to-merge`,
+        },
+        {
+          label: "Bug Investigation (Claude Code → Devin)",
+          prose: `Hey Devin, I investigated the 429 rate-limit failures happening in acme/voice-app on branch fix/groq-fallback (commit 88c1e2a).
+The goal is to prevent voice translation turns from failing when Groq free-tier hits its per-minute quota.
+Decisions made: route fallback calls through the LLM gateway using the fast alias, and cap retries at 2 with exponential backoff.
+Please inspect src/app/api/translate/route.ts lines 28-74 (modified) and src/lib/billing.ts lines 12-50 (check safety caps).
+Constraints: never bypass monthly budget or daily turn safety caps, and keep BYOK Groq keys working untouched.
+Verification: billing unit tests pass (4/4), but full voice flow was not tested yet.
+Blocker: need a valid gateway API key with llm:use scope in staging.
+Next steps: add fallback integration test and update README env vars.`,
+          wire: `AHP/1 ahp_7b4e2d01 claude-code->devin FIX:BLK acme/voice-app@fix/groq-fallback#88c1e2a
+g:Fallback Groq 429 to gateway fast alias
+d:fallback=gw:/api/v1/llm:fast|retries=2:exp
+p:src/app/api/translate/route.ts:L28-74[~]|src/lib/billing.ts:L12-50[?]
+c:!break:safety-caps|!break:byok-groq
+v:test:billing=4/4|e2e:voice=skip
+b:?need:staging-gw-key(llm:use)
+n:add-fallback-test|update-readme-env`,
+          delta: `AHP/1 ahp_7b4e2d02 devin->claude-code FIX:DONE acme/voice-app@fix/groq-fallback#91f0a3b ref=ahp_7b4e2d01 mode=delta
+p:+tests/fallback.test.ts:L1-60[+]
+v:-e2e:voice=skip|+test:fallback=3/3
+b:-?need:staging-gw-key(llm:use)
+n:-add-fallback-test|-update-readme-env|+merge-pr`,
+        },
+        {
+          label: "PR Review Sync (Cursor → Claude Code)",
+          prose: `Hi Claude Code, I finished reviewing PR #42 on acme/checkout-service (branch feat/idempotency, base 3c91a0e).
+The goal is to ensure Stripe webhook retries never double-credit user balances.
+Key decisions: store idempotency keys in Postgres with a unique constraint on (provider, event_id) instead of an in-memory LRU cache.
+Please check src/webhooks/stripe.ts lines 40-112 (needs transaction wrapper) and prisma/schema.prisma lines 88-102 (added unique index).
+Constraints: do not lock the users table outside the credit update transaction; keep webhook response time under 500ms.
+Verification: schema migration dry-run succeeded, but concurrent replay test is currently failing (1/4).
+Next actions: wrap balance increment in prisma.$transaction and re-run replay stress test.`,
+          wire: `AHP/1 ahp_4c19e001 cursor->claude-code REV:WIP acme/checkout-service@feat/idempotency#3c91a0e
+g:Prevent Stripe webhook double-credit on retries
+d:idempotency=pg-unique(provider,event_id)|!lru-cache
+p:src/webhooks/stripe.ts:L40-112[~]|prisma/schema.prisma:L88-102[+]
+c:!lock:users-outer|latency<500ms
+v:migrate:dry=ok|test:replay=1/4
+n:wrap-prisma-tx|rerun-replay-stress`,
+          delta: `AHP/1 ahp_4c19e002 claude-code->cursor REV:DONE acme/checkout-service@feat/idempotency#7f2d41c ref=ahp_4c19e001 mode=delta
+v:-test:replay=1/4|+test:replay=4/4
+n:-wrap-prisma-tx|-rerun-replay-stress|+approve-and-merge`,
+        },
+      ];
+
+      let activeIdx = 0;
+      let lang = "en";
+
+      const estTokens = (s) => (s ? Math.ceil(String(s).length / 3.6) : 0);
+      const escHtml = (s) =>
+        String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      function decodeWire(wire) {
+        const lines = wire.replace(/\r\n/g, "\n").split("\n").filter(Boolean);
+        if (!lines.length) throw new Error("Empty packet");
+        const hdr = lines[0].trim().split(/\s+/);
+        if (hdr.length < 5 || hdr[0] !== "AHP/1") throw new Error("Header must start with AHP/1 <id> <from>-><to> <intent>:<status> <repo>@<branch>");
+        const [from, to] = hdr[2].split("->");
+        const [intent, status] = hdr[3].split(":");
+        const at = hdr[4].indexOf("@");
+        if (!from || !to || !intent || !status || at <= 0) throw new Error("Malformed header tokens");
+        const repo = hdr[4].slice(0, at);
+        const rest = hdr[4].slice(at + 1);
+        const hash = rest.indexOf("#");
+        const pkt = {
+          id: hdr[1],
+          from,
+          to,
+          intent,
+          status,
+          repo,
+          branch: hash >= 0 ? rest.slice(0, hash) : rest,
+          base: hash >= 0 ? rest.slice(hash + 1) : undefined,
+        };
+        for (let i = 5; i < hdr.length; i++) {
+          if (hdr[i].startsWith("ref=")) pkt.ref = hdr[i].slice(4);
+          if (hdr[i] === "mode=delta") pkt.delta = true;
+        }
+        for (let i = 1; i < lines.length; i++) {
+          const line = lines[i];
+          if (line[1] !== ":") throw new Error(`Invalid body line: ${line}`);
+          const k = line[0];
+          const v = line.slice(2);
+          if (k === "g") pkt.g = v;
+          else if (LIST_KEYS.includes(k)) pkt[k] = v.split("|");
+          else throw new Error(`Unknown key: ${k}`);
+        }
+        return pkt;
+      }
+
+      function highlightWire(wire) {
+        return wire
+          .split("\n")
+          .map((line, idx) => {
+            if (idx === 0) return `<span class="k-hdr">${escHtml(line)}</span>`;
+            const k = line.slice(0, 2);
+            const rest = line.slice(2);
+            const parts = rest.split("|").map((item) => {
+              if (item.startsWith("+")) return `<span class="k-add">${escHtml(item)}</span>`;
+              if (item.startsWith("-")) return `<span class="k-del">${escHtml(item)}</span>`;
+              return escHtml(item);
+            });
+            return `<span class="k-key">${escHtml(k)}</span>${parts.join('<span style="color:var(--muted)">|</span>')}`;
+          })
+          .join("\n");
+      }
+
+      function renderOracle(pkt) {
+        const L = LABELS[lang];
+        const intent = L.intents[pkt.intent] || pkt.intent;
+        const status = L.statuses[pkt.status] || pkt.status;
+        const items = [];
+        if (pkt.g) items.push(`<li><strong>${L.fields.g}:</strong> ${escHtml(pkt.g)}</li>`);
+        for (const k of LIST_KEYS) {
+          if (pkt[k] && pkt[k].length) {
+            items.push(`<li><strong>${L.fields[k]}:</strong> ${escHtml(pkt[k].join(", "))}</li>`);
+          }
+        }
+        return `
+          <h3>[${escHtml(intent)} · ${escHtml(status)}] ${escHtml(pkt.from)} → ${escHtml(pkt.to)} <span class="mono" style="font-size:12px;color:var(--muted)">(${escHtml(pkt.id)})</span></h3>
+          <div class="meta mono">${escHtml(pkt.repo)}@${escHtml(pkt.branch)}${pkt.base ? "#" + escHtml(pkt.base) : ""}</div>
+          <ul>${items.join("")}</ul>
+        `;
+      }
+
+      function update() {
+        const prose = document.getElementById("prose-input").value;
+        const wire = document.getElementById("wire-input").value.trim();
+        const delta = PRESETS[activeIdx].delta;
+
+        const pTok = estTokens(prose);
+        const wTok = estTokens(wire);
+        const dTok = estTokens(delta);
+        const fullPct = pTok ? (((pTok - wTok) / pTok) * 100).toFixed(1) : "0.0";
+        const deltaPct = pTok ? (((pTok - dTok) / pTok) * 100).toFixed(1) : "0.0";
+
+        document.getElementById("stat-prose").textContent = `~${pTok} tok`;
+        document.getElementById("stat-prose-sub").textContent = `${prose.length} chars`;
+        document.getElementById("prose-badge").textContent = `~${pTok} tokens`;
+
+        document.getElementById("stat-full").textContent = `~${wTok} tok`;
+        document.getElementById("stat-full-sub").textContent = `-${fullPct}% vs prose (${wire.length} chars)`;
+
+        document.getElementById("stat-delta").textContent = `~${dTok} tok`;
+        document.getElementById("stat-delta-sub").textContent = `-${deltaPct}% vs prose (${delta.length} chars)`;
+
+        const maxTok = Math.max(pTok, wTok, dTok, 1);
+        document.getElementById("bars").innerHTML = [
+          { label: "Prose", tok: pTok, color: "#64748b" },
+          { label: "AHP/1 Full", tok: wTok, color: "var(--cobalt)" },
+          { label: "AHP/1 Delta", tok: dTok, color: "var(--lime)" },
+        ]
+          .map(
+            (b) => `
+          <div class="bar-row">
+            <span style="color:var(--muted)">${b.label}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((b.tok / maxTok) * 100)}%;background:${b.color}"></div></div>
+            <span class="mono" style="text-align:right">${b.tok} tok</span>
+          </div>`
+          )
+          .join("");
+
+        document.getElementById("wire-pretty").innerHTML = highlightWire(wire);
+        document.getElementById("delta-pretty").innerHTML = highlightWire(delta);
+
+        try {
+          const pkt = decodeWire(wire);
+          document.getElementById("wire-err").textContent = "";
+          document.getElementById("oracle-out").innerHTML = renderOracle(pkt);
+        } catch (e) {
+          document.getElementById("wire-err").textContent = `Parse error: ${e.message}`;
+        }
+      }
+
+      function selectPreset(idx) {
+        activeIdx = idx;
+        document.getElementById("prose-input").value = PRESETS[idx].prose;
+        document.getElementById("wire-input").value = PRESETS[idx].wire;
+        document.querySelectorAll("#presets button").forEach((b, i) => b.classList.toggle("active", i === idx));
+        update();
+      }
+
+      const presetsEl = document.getElementById("presets");
+      PRESETS.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.textContent = p.label;
+        btn.onclick = () => selectPreset(idx);
+        presetsEl.appendChild(btn);
+      });
+
+      document.getElementById("prose-input").addEventListener("input", update);
+      document.getElementById("wire-input").addEventListener("input", update);
+      document.getElementById("lang-en").onclick = () => {
+        lang = "en";
+        document.getElementById("lang-en").classList.add("active");
+        document.getElementById("lang-ko").classList.remove("active");
+        update();
+      };
+      document.getElementById("lang-ko").onclick = () => {
+        lang = "ko";
+        document.getElementById("lang-ko").classList.add("active");
+        document.getElementById("lang-en").classList.remove("active");
+        update();
+      };
+
+      const bindCopy = (btnId, getText) => {
+        const btn = document.getElementById(btnId);
+        btn.onclick = async () => {
+          await navigator.clipboard.writeText(getText());
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = orig), 1200);
+        };
+      };
+      bindCopy("copy-wire", () => document.getElementById("wire-input").value);
+      bindCopy("copy-delta", () => PRESETS[activeIdx].delta);
+      bindCopy("copy-mcp", () => document.getElementById("mcp-snippet").textContent);
+
+      selectPreset(0);
+    </script>
+  </body>
+</html>

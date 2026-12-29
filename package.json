@@ -1,0 +1,37 @@
+{
+  "name": "agent-handoff-protocol",
+  "version": "0.1.0",
+  "description": "AHP/1 — Compact agent-to-agent handoff protocol (CLI + local stdio MCP server) that cuts multi-agent handoff tokens by 60-85%, with a Human Oracle translator.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "codex",
+    "cursor",
+    "devin",
+    "multi-agent",
+    "token-compression",
+    "neuralese"
+  ],
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "bin": {
+    "ahp": "./bin/ahp.mjs",
+    "ahp-mcp": "./bin/ahp-mcp.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "bench": "node bin/ahp.mjs bench"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doking-ai/agent-handoff-protocol.git"
+  }
+}
